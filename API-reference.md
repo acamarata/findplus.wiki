@@ -873,6 +873,9 @@ Delete Telegram
 ### DELETE /api/alerts/channels/webhook
 Delete Webhook
 
+### DELETE /api/alerts/channels/whatsapp
+Delete Whatsapp
+
 ### DELETE /api/alerts/rules/{rule_id}
 Delete Rule
 
@@ -884,11 +887,13 @@ Delete Rule
 Get Channels
 
 ### GET /api/alerts/deliveries
-Get Deliveries
+The delivery log, and the queue the desktop native poller drains.
 
 | name | in | required | type |
 |---|---|---|---|
 | limit | query | False | integer |
+| since | query | False | integer |
+| channel | query | False | string |
 
 ### GET /api/alerts/rules
 Get Rules
@@ -916,6 +921,13 @@ Post Telegram Setup
   "title": "TelegramSetupBody"
 }
 ```
+
+### POST /api/alerts/deliveries/{delivery_id}/ack
+The desktop app confirms it showed a queued native notification.
+
+| name | in | required | type |
+|---|---|---|---|
+| delivery_id | path | True | integer |
 
 ### POST /api/alerts/rules
 Post Rule
@@ -971,13 +983,12 @@ Post Rule
       "title": "On Exit",
       "default": true
     },
-    "channel": {
-      "type": "string",
-      "enum": [
-        "telegram",
-        "webhook"
-      ],
-      "title": "Channel"
+    "channels": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "title": "Channels"
     },
     "cooldown_minutes": {
       "type": "integer",
@@ -1000,7 +1011,7 @@ Post Rule
   "type": "object",
   "required": [
     "name",
-    "channel"
+    "channels"
   ],
   "title": "RuleCreate"
 }
@@ -1017,7 +1028,9 @@ Post Test
       "type": "string",
       "enum": [
         "telegram",
-        "webhook"
+        "webhook",
+        "whatsapp",
+        "native"
       ],
       "title": "Channel"
     }
@@ -1092,6 +1105,31 @@ Put Webhook
 }
 ```
 
+### PUT /api/alerts/channels/whatsapp
+Put Whatsapp
+
+**Request body:**
+```json
+{
+  "properties": {
+    "phone": {
+      "type": "string",
+      "title": "Phone"
+    },
+    "apikey": {
+      "type": "string",
+      "title": "Apikey"
+    }
+  },
+  "type": "object",
+  "required": [
+    "phone",
+    "apikey"
+  ],
+  "title": "WhatsappPutBody"
+}
+```
+
 ### PUT /api/alerts/rules/{rule_id}
 Put Rule
 
@@ -1147,20 +1185,19 @@ Put Rule
       ],
       "title": "On Exit"
     },
-    "channel": {
+    "channels": {
       "anyOf": [
         {
-          "type": "string",
-          "enum": [
-            "telegram",
-            "webhook"
-          ]
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         {
           "type": "null"
         }
       ],
-      "title": "Channel"
+      "title": "Channels"
     },
     "cooldown_minutes": {
       "anyOf": [
@@ -1206,4 +1243,78 @@ Put Rule
 ## providers
 ### GET /api/providers
 List Providers
+
+## auth
+### GET /api/auth/apple/progress
+Apple Progress
+
+| name | in | required | type |
+|---|---|---|---|
+| job_id | query | False | string |
+
+### GET /api/auth/google/progress
+Google Progress
+
+| name | in | required | type |
+|---|---|---|---|
+| job_id | query | False | string |
+
+### GET /api/auth/status
+Auth Status
+
+### POST /api/apple/accessories
+Apple Accessories
+
+### POST /api/auth/apple/code
+Apple Code
+
+**Request body:**
+```json
+{
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "title": "Job Id"
+    },
+    "code": {
+      "type": "string",
+      "title": "Code"
+    }
+  },
+  "type": "object",
+  "required": [
+    "job_id",
+    "code"
+  ],
+  "title": "AppleCodeBody"
+}
+```
+
+### POST /api/auth/apple/start
+Apple Start
+
+**Request body:**
+```json
+{
+  "properties": {
+    "apple_id": {
+      "type": "string",
+      "title": "Apple Id"
+    },
+    "password": {
+      "type": "string",
+      "title": "Password"
+    }
+  },
+  "type": "object",
+  "required": [
+    "apple_id",
+    "password"
+  ],
+  "title": "AppleStartBody"
+}
+```
+
+### POST /api/auth/google/start
+Google Start
 
