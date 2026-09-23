@@ -7,7 +7,7 @@ monitors whether each tracked tag is inside or outside each place by applying th
 engine to incoming location fixes. Confirmations are required before emitting an enter or
 exit event, which reduces false alerts from location jitter.
 
-The Places tab's side panel lists every saved place -- its colour, its radius, and which
+The Places tab's side panel lists every saved place -- its color, its radius, and which
 tracked devices are inside it right now -- with Edit and Delete on each row and a click
 anywhere else on the row to centre the map on that place.
 
@@ -103,6 +103,10 @@ Alerts inherit the network's delay. An arrival or departure may be reported minu
 Google Find Hub and Apple Find My report locations through nearby participating devices. A
 tag that has not passed near a participating device will not report until it does. Find+
 sends the alert as soon as the fix arrives; the delay is in the network, not in Find+.
+
+The alert text itself (Telegram, native and the Delivery log's Text/Body columns) shows the
+observed and reported times in your machine's local time with its zone abbreviation, for
+example "14:35 EDT", not UTC.
 
 ## Webhook payload
 
